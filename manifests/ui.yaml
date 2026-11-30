@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: matrix-ui
+  namespace: matrix
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: matrix-ui
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: matrix-ui
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: ui
+          image: ghcr.io/opendefence/integration-matrix-ui:0.1.0-261111
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /integrations/matrix/ui/remoteEntry.js
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            # nginx keeps its pid file and its temporary bodies here
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: matrix-ui
+  namespace: matrix
+spec:
+  selector:
+    app.kubernetes.io/name: matrix-ui
+  ports:
+    - port: 8080
+      targetPort: http

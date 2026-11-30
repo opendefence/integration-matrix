@@ -84,7 +84,7 @@ components:
             targetPath: .matrixRTC.sfu.exposedServices.rtcTcp.port
           - sourcePath: .rtc.udp
             targetPath: .matrixRTC.sfu.exposedServices.rtcMuxedUdp.port
-  # Tilt deploys this one in dev
+  # Tilt deploys these two in dev
   - name: operator
     default: true
     manifests:
@@ -92,3 +92,9 @@ components:
         files:
           - manifests/operator/rbac.yaml
           - manifests/operator/deployment.yaml
+  - name: ui
+    default: true
+    manifests:
+      - name: ui
+        files:
+          - manifests/ui.yaml

@@ -6,6 +6,9 @@ build/
 dist/
 *.egg-info/
 
+# Node
+node_modules/
+
 # Tests and tools
 .coverage
 .coverage.*

@@ -6,6 +6,10 @@ spec:
   displayName: Matrix
   version: "0.2.0+261201"
   productInfo:
+    ui:
+      type: ModuleFederation
+      moduleFederation:
+        remoteEntry: /integrations/matrix/ui/remoteEntry.js
     descriptions:
       - language: en
         title: Matrix
@@ -56,6 +60,10 @@ spec:
           path: ^/integrations/matrix/rtc/(sfu/get|get_token|delegate_delayed_leave)$
           stripPrefix: /integrations/matrix/rtc
           service: matrix-matrix-rtc-authorisation-service
+          port: 8080
+        - host: App
+          path: /integrations/matrix/ui
+          service: matrix-ui
           port: 8080
       ports:
         - name: rtc-tcp
