@@ -32,6 +32,7 @@ docker_build(
     live_update=[
         fall_back_on(['ui/package.json', 'ui/pnpm-lock.yaml']),
         sync('ui/src', '/app/src'),
+        sync('ui/public', '/app/public'),
         sync('ui/vite.config.ts', '/app/vite.config.ts'),
     ],
 )
