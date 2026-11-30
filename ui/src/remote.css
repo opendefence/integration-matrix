@@ -1,4 +1,28 @@
-[data-integration="matrix"] h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
+/* Tailwind without its reset: the host has one */
+@import "tailwindcss/theme.css" layer(theme);
+@custom-variant dark (&:is(.dark *));
+
+/* The colors and the radius are the host's variables, mapped as in core's index.css */
+@theme inline {
+  --radius-md: calc(var(--radius) - 2px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+/* Each class applies only inside the remote */
+@layer utilities {
+  [data-integration="matrix"] {
+    @tailwind utilities;
+  }
 }
