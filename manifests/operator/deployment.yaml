@@ -17,7 +17,7 @@ spec:
       serviceAccountName: matrix-operator
       containers:
       - name: operator
-        image: ghcr.io/opendefence/integration-matrix-operator:0.2.0-261201
+        image: ghcr.io/opendefence/integration-matrix-operator:0.3.0-261201
         args:
         - run
         env:

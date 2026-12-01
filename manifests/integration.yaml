@@ -4,7 +4,7 @@ metadata:
   name: matrix
 spec:
   displayName: Matrix
-  version: "0.2.0+261201"
+  version: "0.3.0+261201"
   productInfo:
     icon: /integrations/matrix/ui/matrixlogo.svg
     ui:

@@ -18,7 +18,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: ui
-          image: ghcr.io/opendefence/integration-matrix-ui:0.1.0-261111
+          image: ghcr.io/opendefence/integration-matrix-ui:0.3.0-261201
           ports:
             - name: http
               containerPort: 8080

@@ -197,7 +197,7 @@ wheels = [
 
 [[package]]
 name = "opendefence-integration-matrix"
-version = "0.2.0+261201"
+version = "0.3.0+261201"
 source = { editable = "." }
 dependencies = [
     { name = "cloudcoil", extra = ["kubernetes", "operator"] },

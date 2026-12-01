@@ -1,7 +1,7 @@
 kind: ZarfPackageConfig
 metadata:
   name: integration-matrix
-  version: "0.2.0+261201"
+  version: "0.3.0+261201"
   description: Matrix messaging and calls for OpenDefence
 values:
   files:
