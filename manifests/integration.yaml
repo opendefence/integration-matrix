@@ -6,6 +6,7 @@ spec:
   displayName: Matrix
   version: "0.2.0+261201"
   productInfo:
+    icon: /integrations/matrix/ui/matrixlogo.svg
     ui:
       type: ModuleFederation
       moduleFederation:
@@ -14,12 +15,15 @@ spec:
       - language: en
         title: Matrix
         description: Matrix messaging service
+        docs: https://docs.opendefence.fi/en/guides/matrix-guide
       - language: fi
         title: Matrix
         description: Matrix viestipalvelu
+        docs: https://docs.opendefence.fi/fi/guides/matrix-guide
       - language: sv
         title: Matrix
         description: Matrix meddelandetjänst
+        docs: https://docs.opendefence.fi/sv/guides/matrix-guide
   extraRoles:
     - name: matrix-user
       displayName: Matrix user
