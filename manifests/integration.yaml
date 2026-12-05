@@ -4,18 +4,26 @@ metadata:
   name: matrix
 spec:
   displayName: Matrix
-  version: "0.2.0+261201"
+  version: "0.3.0+261201"
   productInfo:
+    icon: /integrations/matrix/ui/matrixlogo.svg
+    ui:
+      type: ModuleFederation
+      moduleFederation:
+        remoteEntry: /integrations/matrix/ui/remoteEntry.js
     descriptions:
       - language: en
         title: Matrix
         description: Matrix messaging service
+        docs: https://docs.opendefence.fi/en/guides/matrix-guide
       - language: fi
         title: Matrix
         description: Matrix viestipalvelu
+        docs: https://docs.opendefence.fi/fi/guides/matrix-guide
       - language: sv
         title: Matrix
         description: Matrix meddelandetjänst
+        docs: https://docs.opendefence.fi/sv/guides/matrix-guide
   extraRoles:
     - name: matrix-user
       displayName: Matrix user
@@ -56,6 +64,10 @@ spec:
           path: ^/integrations/matrix/rtc/(sfu/get|get_token|delegate_delayed_leave)$
           stripPrefix: /integrations/matrix/rtc
           service: matrix-matrix-rtc-authorisation-service
+          port: 8080
+        - host: App
+          path: /integrations/matrix/ui
+          service: matrix-ui
           port: 8080
       ports:
         - name: rtc-tcp

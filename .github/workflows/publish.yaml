@@ -15,6 +15,13 @@ jobs:
           product: integration-matrix
           component: operator
           github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: pvarki/config-ci-library/.github/actions/publish-image@main
+        with:
+          product: integration-matrix
+          component: ui
+          context: ui
+          dockerfile: ui/Dockerfile
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
   # The package's manifests pin the image tag, so the image goes first
   package:
