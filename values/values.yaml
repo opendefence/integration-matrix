@@ -1,0 +1,6 @@
+# Public hostname of the deployment, the same value as the domain of core.
+domain: opendefence.invalid
+# Public ports of the SFU, which also listens on them. The NodePort range, as kind needs.
+rtc:
+  tcp: 30001
+  udp: 30002
