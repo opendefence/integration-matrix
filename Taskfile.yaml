@@ -50,6 +50,7 @@ tasks:
       - task: cluster:document-local-registry
       - task: install-base
       - task: install-core
+      - task: build:image
       - task: build:deploy
 
   install-base:
