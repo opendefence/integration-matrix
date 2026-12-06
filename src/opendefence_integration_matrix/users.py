@@ -19,9 +19,6 @@ NAMESPACE = "matrix"
 ADMIN_ROLES = {"matrix-admin", "superadmin"}
 MATRIX_ROLES = {"matrix-user", *ADMIN_ROLES}
 
-# TEMPORARY: every account gets this password, for tests before real sign-in exists
-TEMPORARY_PASSWORD = "temporary-password"  # nosec B105  # pragma: allowlist secret
-
 # Set by the leader lifespan
 mas: MasAdmin | None = None
 synapse: SynapseAdmin | None = None
@@ -64,8 +61,11 @@ async def reconcile(request: Request[UserBinding]) -> None:
         )
         return
     try:
+        if user.metadata is None or user.metadata.uid is None:
+            raise ValueError(f"User {request.name} has no UID")
         ulid = await mas.ensure_user(request.name)
-        await mas.set_password(ulid, TEMPORARY_PASSWORD)
+        # integration-kanidm gives the User's person this UID, which Kanidm sends as the OIDC subject
+        await mas.ensure_upstream_link(ulid, user.metadata.uid)
         await synapse.set_displayname(request.name, user.spec.callsign)
         admin = not ADMIN_ROLES.isdisjoint(role_names(user))
         wanted_ids = {room_id for alias, room_id in room_ids.items() if admin or alias != "admin"}

@@ -55,8 +55,15 @@ matrixAuthenticationService:
         account:
           displayname_change_allowed: false
           account_deactivation_allowed: false
+        # Sign-in is through Kanidm only
+        passwords: # pragma: allowlist secret
+          enabled: false
     operator:
       configSecret: matrix-operator-mas # pragma: allowlist secret
+      configSecretKey: mas-config.yaml # pragma: allowlist secret
+    # Kanidm as the sign-in provider, which the operator writes
+    kanidm:
+      configSecret: matrix-kanidm-mas # pragma: allowlist secret
       configSecretKey: mas-config.yaml # pragma: allowlist secret
 
 matrixRTC:

@@ -101,15 +101,28 @@ class MasAdmin:
         LOGGER.info("Created MAS user %s (%s)", localpart, ulid)
         return ulid
 
-    async def set_password(self, ulid: str, password: str) -> None:
-        """Set the user's password, without the complexity check."""
-        resp = await self._client.post(
-            f"{self._url}/api/admin/v1/users/{ulid}/set-password",
+    async def ensure_upstream_link(self, ulid: str, subject: str) -> None:
+        """Let the upstream provider's subject sign in as the user."""
+        url = f"{self._url}/api/admin/v1/upstream-oauth-links"
+        link = {"user": ulid, "provider": UPSTREAM_PROVIDER_ID, "subject": subject}
+        # MAS refuses a link that exists, also when it is this user's
+        resp = await self._client.get(
+            url,
             headers=await self._auth(),
-            json={"password": password, "skip_password_check": True},
+            params={f"filter[{name}]": value for name, value in link.items()},
             timeout=30.0,
         )
         resp.raise_for_status()
+        if resp.json()["data"]:
+            return
+        resp = await self._client.post(
+            url,
+            headers=await self._auth(),
+            json={"user_id": ulid, "provider_id": UPSTREAM_PROVIDER_ID, "subject": subject},
+            timeout=30.0,
+        )
+        resp.raise_for_status()
+        LOGGER.info("Linked MAS user %s to its Kanidm person", ulid)
 
     async def create_bot_token(self, ulid: str) -> tuple[str, float]:
         """Create a personal session for the bot user; return its token and lifetime in seconds."""

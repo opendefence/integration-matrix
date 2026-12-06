@@ -190,3 +190,64 @@ async def test_create_bot_token() -> None:
     body: dict[str, Any] = mock_post.call_args.kwargs["json"]
     assert body["actor_user_id"] == USER_ULID
     assert "urn:synapse:admin:*" in body["scope"]
+
+
+# ---------------------------------------------------------------------------
+# ensure_upstream_link
+# ---------------------------------------------------------------------------
+
+LINK_FILTER = {
+    "filter[user]": USER_ULID,
+    "filter[provider]": "0000000000PENDEFENCEKAN1DM",
+    "filter[subject]": "uid-alpha",
+}
+
+
+@pytest.mark.asyncio
+async def test_upstream_link_is_made_when_missing() -> None:
+    """The link ties the user to the subject at the Kanidm provider."""
+    mas = _make_mas()
+    client = mas._client
+    with (
+        patch.object(client, "get", new_callable=AsyncMock) as mock_get,
+        patch.object(client, "post", new_callable=AsyncMock) as mock_post,
+    ):
+        mock_get.return_value = _fake(200, {"data": []})
+        mock_post.return_value = _fake(201, {"data": {"id": "01LINK"}})
+        await mas.ensure_upstream_link(USER_ULID, "uid-alpha")
+    assert mock_get.call_args.kwargs["params"] == LINK_FILTER
+    url: str = mock_post.call_args.args[0]
+    assert url.endswith("/api/admin/v1/upstream-oauth-links")
+    assert mock_post.call_args.kwargs["json"] == {
+        "user_id": USER_ULID,
+        "provider_id": "0000000000PENDEFENCEKAN1DM",
+        "subject": "uid-alpha",
+    }
+
+
+@pytest.mark.asyncio
+async def test_upstream_link_that_exists_is_left_alone() -> None:
+    """MAS answers 409 to a second link of the same user, so it is not asked."""
+    mas = _make_mas()
+    client = mas._client
+    with (
+        patch.object(client, "get", new_callable=AsyncMock) as mock_get,
+        patch.object(client, "post", new_callable=AsyncMock) as mock_post,
+    ):
+        mock_get.return_value = _fake(200, {"data": [{"id": "01LINK"}]})
+        await mas.ensure_upstream_link(USER_ULID, "uid-alpha")
+    mock_post.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_upstream_link_of_another_user_raises() -> None:
+    mas = _make_mas()
+    client = mas._client
+    with (
+        patch.object(client, "get", new_callable=AsyncMock) as mock_get,
+        patch.object(client, "post", new_callable=AsyncMock) as mock_post,
+    ):
+        mock_get.return_value = _fake(200, {"data": []})
+        mock_post.return_value = _fake(409, {"errors": [{"title": "already linked"}]})
+        with pytest.raises(httpx.HTTPStatusError):
+            await mas.ensure_upstream_link(USER_ULID, "uid-alpha")

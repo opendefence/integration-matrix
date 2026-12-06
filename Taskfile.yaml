@@ -1,5 +1,5 @@
 # The kind cluster, the registries and the base package come from opendefence/base.
-# The core package comes from opendefence/core.
+# The core package comes from opendefence/core. Kanidm comes from a checkout of opendefence/integration-kanidm.
 version: "3"
 
 vars:
@@ -41,7 +41,7 @@ tasks:
       - uv run --locked pytest {{.CLI_ARGS}}
 
   up:
-    desc: Start the cluster, deploy base and core if missing, then deploy this checkout
+    desc: Start the cluster, deploy base, core and Kanidm if missing, then deploy this checkout
     cmds:
       - task: registries:up
       - task: cluster:create
@@ -50,6 +50,7 @@ tasks:
       - task: cluster:document-local-registry
       - task: install-base
       - task: install-core
+      - task: install-kanidm
       - task: build:image
       - task: build:deploy
 
@@ -72,6 +73,20 @@ tasks:
       - task: core:install
         vars:
           CORE_SET_VALUES: '{{.CORE_SET_VALUES | default "domain=local-dev.opendefence.fi,hsts.maxAge=0,ports.serviceType=NodePort"}}'
+
+  install-kanidm:
+    internal: true
+    # Skip when Kanidm is already running, such as from its checkout
+    status:
+      - kubectl --context {{.KUBE_CONTEXT | shellQuote}} -n kanidm get statefulset kanidm
+    preconditions:
+      - sh: test -f {{.KANIDM_DIR | shellQuote}}/Taskfile.yaml
+        msg: Clone opendefence/integration-kanidm to {{.KANIDM_DIR}}, or set KANIDM_DIR to its checkout
+    vars:
+      # shortcut: the checkout; use the package when integration-kanidm publishes one
+      KANIDM_DIR: '{{.KANIDM_DIR | default "../integration-kanidm"}}'
+    cmds:
+      - task --dir {{.KANIDM_DIR | shellQuote}} build:image build:deploy CLUSTER_NAME={{.CLUSTER_NAME | shellQuote}} KUBE_CONTEXT={{.KUBE_CONTEXT | shellQuote}}
 
   dev:
     desc: Deploy this checkout with Tilt and redeploy on change
