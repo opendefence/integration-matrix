@@ -57,6 +57,7 @@ components:
         files:
           - manifests/integration.yaml
           - manifests/rtc.yaml
+          - manifests/sso.yaml
     actions:
       onDeploy:
         after:
@@ -65,8 +66,26 @@ components:
                 kind: integrations.platform.opendefence.fi
                 name: matrix
                 condition: PortsReady
+  # Before matrix-stack: MAS mounts the Secret the operator writes, with Kanidm as its sign-in provider.
+  # Tilt deploys this one in dev.
+  - name: operator
+    default: true
+    manifests:
+      - name: operator
+        files:
+          - manifests/operator/rbac.yaml
+          - manifests/operator/deployment.yaml
+    actions:
+      onDeploy:
+        after:
+          - wait:
+              cluster:
+                kind: secret
+                name: matrix-kanidm-mas
+                namespace: matrix
+  # Not required, so that Tilt can deploy it after its own operator
   - name: matrix-stack
-    required: true
+    default: true
     charts:
       - name: matrix-stack
         releaseName: matrix
@@ -84,14 +103,7 @@ components:
             targetPath: .matrixRTC.sfu.exposedServices.rtcTcp.port
           - sourcePath: .rtc.udp
             targetPath: .matrixRTC.sfu.exposedServices.rtcMuxedUdp.port
-  # Tilt deploys these two in dev
-  - name: operator
-    default: true
-    manifests:
-      - name: operator
-        files:
-          - manifests/operator/rbac.yaml
-          - manifests/operator/deployment.yaml
+  # Tilt deploys this one in dev
   - name: ui
     default: true
     manifests:

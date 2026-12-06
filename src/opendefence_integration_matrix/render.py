@@ -35,6 +35,11 @@ def render() -> dict[str, str]:
         {"name": name, "valueFrom": {"secretKeyRef": {"name": "matrix-operator-mas", "key": key}}}
         for name, key in (("MAS_ADMIN_CLIENT_ID", "client-id"), ("MAS_ADMIN_CLIENT_SECRET", "client-secret"))
     ]
+    # manifests/sso.yaml, which Zarf fills from the package values
+    container["env"] += [
+        {"name": name, "valueFrom": {"configMapKeyRef": {"name": "matrix-operator-sso", "key": key}}}
+        for name, key in (("KANIDM_ORIGIN", "kanidm-origin"), ("MAS_PUBLIC_URL", "mas-public-url"))
+    ]
     container.update(
         ports=[{"name": "health", "containerPort": HEALTH_PORT}],
         livenessProbe={"httpGet": {"path": "/healthz", "port": "health"}},

@@ -36,8 +36,61 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: matrix-operator.matrix
+  namespace: kanidm
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - get
+  resourceNames:
+  - kanidm-idm-admin
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: matrix-operator.matrix
+  namespace: kanidm
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: matrix-operator.matrix
+subjects:
+- kind: ServiceAccount
+  name: matrix-operator
+  namespace: matrix
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: matrix-operator.matrix
   namespace: matrix
 rules:
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - create
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - get
+  - update
+  resourceNames:
+  - matrix-kanidm-mas
+- apiGroups:
+  - apps
+  resources:
+  - deployments
+  verbs:
+  - get
+  - patch
+  resourceNames:
+  - matrix-matrix-authentication-service
 - apiGroups:
   - coordination.k8s.io
   resources:

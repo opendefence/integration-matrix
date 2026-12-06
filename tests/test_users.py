@@ -33,7 +33,7 @@ def user(*, roles: tuple[str, ...] = ("matrix-user",), approved: bool = True, re
     return User(
         api_version=API_VERSION,
         kind="User",
-        metadata=ObjectMeta(name="user-alpha"),
+        metadata=ObjectMeta(name="user-alpha", uid="uid-alpha"),
         spec=UserSpec(
             callsign="Lokki",
             approved_at=NOW if approved else None,
@@ -83,7 +83,7 @@ async def test_wanted_user_without_a_binding_gets_one(calls: Mock) -> None:
 async def test_wanted_user_with_a_binding_is_provisioned(calls: Mock, role: str) -> None:
     await users.reconcile(request_for(calls, user(roles=(role,)), BINDING))
     calls.mas.ensure_user.assert_awaited_once_with("user-alpha")
-    calls.mas.set_password.assert_awaited_once_with(calls.mas.ensure_user.return_value, users.TEMPORARY_PASSWORD)
+    calls.mas.ensure_upstream_link.assert_awaited_once_with(calls.mas.ensure_user.return_value, "uid-alpha")
     calls.condition.assert_called_once_with("Synced", True, reason="Provisioned")
 
 
@@ -121,6 +121,14 @@ async def test_failed_provision_is_reported_and_raised(calls: Mock) -> None:
     with pytest.raises(RuntimeError):
         await users.reconcile(request_for(calls, user(), BINDING))
     calls.condition.assert_called_once_with("Synced", False, reason="ProvisionFailed", message="MAS is down")
+
+
+async def test_user_without_a_uid_is_not_provisioned(calls: Mock) -> None:
+    found = user()
+    found.metadata = ObjectMeta(name="user-alpha")
+    with pytest.raises(ValueError, match="no UID"):
+        await users.reconcile(request_for(calls, found, BINDING))
+    calls.mas.ensure_user.assert_not_awaited()
 
 
 @pytest.mark.parametrize("found", [user(roles=("tak-user",)), user(approved=False), user(revoked=True), None])
