@@ -35,6 +35,16 @@ spec:
             secretKeyRef:
               name: matrix-operator-mas
               key: client-secret
+        - name: KANIDM_ORIGIN
+          valueFrom:
+            configMapKeyRef:
+              name: matrix-operator-sso
+              key: kanidm-origin
+        - name: MAS_PUBLIC_URL
+          valueFrom:
+            configMapKeyRef:
+              name: matrix-operator-sso
+              key: mas-public-url
         ports:
         - name: health
           containerPort: 8080

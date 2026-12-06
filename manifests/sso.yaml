@@ -1,0 +1,9 @@
+# What the operator needs to set up sign-in through Kanidm
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: matrix-operator-sso
+  namespace: matrix
+data:
+  kanidm-origin: "https://{{ .Values.domain }}:{{ .Values.kanidm.port }}"
+  mas-public-url: "https://{{ .Values.domain }}/integrations/matrix/auth/"

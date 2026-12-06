@@ -18,6 +18,8 @@ BOT_SCOPE = (
     "urn:matrix:org.matrix.msc2967.client:device:MATRIXOPERATOR"
 )
 BOT_TOKEN_EXPIRES_IN = 3600
+# Kanidm, as the provider in MAS's configuration. MAS wants a ULID: no I, L, O or U
+UPSTREAM_PROVIDER_ID = "0000000000PENDEFENCEKAN1DM"
 
 
 class MasAdmin:
